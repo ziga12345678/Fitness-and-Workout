@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ChillZone — Fitness & Workout</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#062A4F"/>
+<style>
+  :root{
+    --bg:#eaf4ff;
+    --card:#ffffff;
+    --muted:#6b7c93;
+    --accent-start:#0ea5e9;
+    --accent-end:#0369a1;
+    --glass: rgba(255,255,255,0.6);
+    --blue-deep:#062A4F;
+    --shadow: 0 6px 18px rgba(2,6,23,0.12);
+    --glass-border: rgba(255,255,255,0.6);
+  }
+  [data-theme="dark"]{
+    --bg:#031024;
+    --card:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    --muted:#9fb7d6;
+    --accent-start:#36b7ff;
+    --accent-end:#0b84d6;
+    --glass: rgba(255,255,255,0.03);
+    --blue-deep:#001026;
+    --shadow: 0 8px 30px rgba(0,0,0,0.6);
+    --glass-border: rgba(255,255,255,0.04);
+  }
+
+  html,body{height:100%; margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; background: radial-gradient(1200px 600px at 10% 10%, rgba(3,105,161,0.08), transparent), var(--bg); color:var(--blue-deep);}
+  .app{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px;
+  }
+  .container{
+    width:100%; max-width:1100px; background:var(--card); border-radius:18px; padding:26px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+    border:1px solid var(--glass-border);
+    backdrop-filter: blur(8px) saturate(120%);
+  }
+
+  /* ChillZone watermark */
+  .watermark{
+    position:absolute; right:-40px; top:-40px; font-weight:800; font-size:120px; color:rgba(3,37,76,0.04); transform:rotate(-18deg); pointer-events:none;
+  }
+  [data-theme="dark"] .watermark{ color:rgba(255,255,255,0.03); }
+
+  header{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px;}
+  .brand{display:flex; align-items:center; gap:14px;}
+  .logo{
+    width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,var(--accent-start),var(--accent-end)); color:white; font-weight:800; font-size:18px; box-shadow:0 6px 18px rgba(3,105,161,0.18);
+  }
+  h1{margin:0; font-size:20px; color:var(--blue-deep);}
+  .controls{display:flex; gap:8px; align-items:center;}
+  .toggle, .lang, .install-btn{
+    background:var(--glass); border:1px solid var(--glass-border); padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:600; color:var(--blue-deep);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .toggle input{margin-right:8px;}
+  .main{display:grid; grid-template-columns:320px 1fr; gap:20px;}
+  /* left sidebar */
+  .days{background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4)); padding:12px; border-radius:12px; border:1px solid var(--glass-border);}
+  [data-theme="dark"] .days{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+  .day{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; border-radius:10px; margin-bottom:10px; cursor:pointer;
+    transition:all .18s ease; border:1px solid transparent;
+  }
+  .day:hover{ transform:translateY(-4px); box-shadow:0 8px 20px rgba(3,37,76,0.06); }
+  .day.locked{ opacity:0.42; cursor:default; transform:none; box-shadow:none; }
+  .day.active{ background:linear-gradient(90deg,var(--accent-start),var(--accent-end)); color:white; }
+  .day .meta{display:flex; gap:10px; align-items:center;}
+  .day .index{width:46px;height:46px;border-radius:10px;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--blue-deep);}
+  [data-theme="dark"] .day .index{ background:rgba(255,255,255,0.06); color:var(--muted); }
+  .day .title{font-weight:700;}
+  .day .small{font-size:12px;color:var(--muted);}
+  .day .actions{display:flex;gap:8px;align-items:center;}
+  .chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--glass-border);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+  .chk.checked{background:linear-gradient(90deg,var(--accent-start),var(--accent-end)); color:white; border:0;}
+  .locked .chk{opacity:0.3; cursor:default;}
+  /* right content */
+  .content{padding:16px; border-radius:12px; background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45)); min-height:420px; border:1px solid var(--glass-border);}
+  [data-theme="dark"] .content{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+  .workout-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+  .workout-info{display:flex;align-items:center;gap:12px;}
+  .badge{padding:10px;border-radius:10px;background:linear-gradient(90deg,var(--accent-start),var(--accent-end)); color:white; font-weight:700;}
+  .meta-row{display:flex;gap:12px;align-items:center;color:var(--muted); font-size:14px;}
+  .instructions{margin-top:12px; line-height:1.6; color:var(--blue-deep);}
+  .quote{margin-top:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.85); font-style:italic; color:var(--muted);}
+  [data-theme="dark"] .quote{ background:rgba(255,255,255,0.02); color:var(--muted); }
+
+  .comments{margin-top:16px;}
+  .comment{padding:10px;border-radius:10px;background:rgba(255,255,255,0.6);margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;}
+  [data-theme="dark"] .comment{ background:rgba(255,255,255,0.03); }
+  .comment .who{font-weight:700;}
+  .comment .text{margin-top:6px;color:var(--blue-deep); line-height:1.4;}
+  .comment .time{font-size:12px;color:var(--muted);}
+
+  .comment-form{display:flex;gap:8px;margin-top:8px;}
+  .comment-form input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--glass-border); background:transparent; color:var(--blue-deep);}
+  .btn{padding:10px 12px;border-radius:10px;border:0; cursor:pointer; font-weight:700; background:linear-gradient(90deg,var(--accent-start),var(--accent-end)); color:white;}
+  .small-muted{font-size:13px;color:var(--muted); margin-top:8px;}
+
+  /* locked overlay inside content */
+  .overlay{position:absolute; top:0; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(2,6,23,0.08), rgba(2,6,23,0.02)); border-radius:18px; pointer-events:none;}
+  .lock-card{pointer-events:auto; width:90%; max-width:560px; background:var(--card); border-radius:14px; padding:18px; text-align:center; border:1px solid var(--glass-border);}
+  .countdown{font-weight:800; font-size:22px; margin-top:6px;}
+  .muted-block{color:var(--muted); margin-top:8px;}
+
+  /* responsive */
+  @media (max-width:880px){
+    .main{grid-template-columns:1fr; }
+    .days{order:2;}
+    .content{order:1;}
+    .container{padding:16px;}
+    .watermark{display:none;}
+  }
+
+  /* small touches */
+  .calorie{font-weight:700; padding:6px 10px; border-radius:999px; background:rgba(3,105,161,0.06);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="container" id="container" role="application" aria-label="ChillZone Fitness App">
+    <div class="watermark">ChillZone</div>
+    <header>
+      <div class="brand">
+        <div class="logo">CZ</div>
+        <div>
+          <h1 id="title">ChillZone — Fitness & Workout</h1>
+          <div class="small-muted" id="subtitle">Daily 30-min workouts • Monday — Friday</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="install-btn" id="installBtn" style="display:none">Install</button>
+        <div class="lang" id="langBtn">EN / SI</div>
+        <div class="toggle" id="themeToggle" role="switch" aria-checked="false">🌙 <span id="themeLabel">Light</span></div>
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="days" id="daysList" aria-label="Days list">
+        <!-- days injected here -->
+      </aside>
+
+      <section class="content" id="contentArea">
+        <div class="workout-header" id="workoutHeader">
+          <div class="workout-info">
+            <div class="badge" id="dayBadge">MON</div>
+            <div>
+              <div id="workoutTitle" style="font-weight:800;font-size:18px">Full Body Energizer</div>
+              <div class="meta-row"><div id="duration">20–30 min</div><div class="calorie" id="calorie">~220 kcal</div></div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="small-muted" id="statusText">Next workout unlocks in: —</div>
+            <div style="height:6px"></div>
+            <div class="small-muted" id="subtitle2">Mode: Mobile friendly</div>
+          </div>
+        </div>
+
+        <div id="instructions" class="instructions">
+          <!-- instructions injected -->
+        </div>
+
+        <div id="quote" class="quote">"Move with purpose."</div>
+
+        <div class="comments" id="commentsWrap">
+          <h3 id="commentsTitle">Comments</h3>
+          <div id="commentsList"></div>
+
+          <div class="comment-form" style="margin-top:12px;">
+            <input id="commentInput" placeholder="Write a comment..." />
+            <button class="btn" id="addCommentBtn">Add</button>
+          </div>
+          <div class="small-muted" style="margin-top:8px" id="commentsNote">Be polite — everyone starts somewhere.</div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+  Single-file ChillZone app.
+  Features:
+  - Monday-Friday workouts, each with instructions, duration (≤30m), calories.
+  - Click day to open details if unlocked. Days locked until previous day is checked & 12 hours passed.
+  - Checking completion sets unlock timer (12 hours) for next day.
+  - LocalStorage persistence for progress, comments, theme, language.
+  - Language toggle (EN/SI) and dark/light theme.
+  - Simple PWA install prompt handling for mobile "install" mode.
+*/
+
+/* ------------ Data: workouts in EN and SI ------------ */
+const WORKOUTS = {
+  en: [
+    { day:'Monday', short:'Full Body Energizer', duration:'25 min', calories:'~260 kcal',
+      quote:'Push your limits — then smile about it.',
+      steps:[
+        'Warm-up: 5 min brisk marching or jumping jacks.',
+        'Circuit (3 rounds): 40s squats, 40s incline push-ups, 40s plank (rest 40s between exercises).',
+        'Core finisher: 2 rounds of 30s bicycle crunches + 30s rest.',
+        'Cool-down: 3–4 min stretching (hamstrings, chest, shoulders).'
+      ]},
+    { day:'Tuesday', short:'Cardio & Core Blast', duration:'30 min', calories:'~320 kcal',
+      quote:'Every rep is progress.',
+      steps:[
+        'Warm-up: 4 min light jog in place.',
+        'Intervals: 6 rounds of 1min high knees + 40s rest.',
+        'Core ladder: 45s plank, 30s side-plank each side, 30s flutter kicks.',
+        'Cool-down: 3 min walking and gentle stretching.'
+      ]},
+    { day:'Wednesday', short:'Lower Body Strength', duration:'30 min', calories:'~280 kcal',
+      quote:'Strong legs, strong life.',
+      steps:[
+        'Warm-up: 5 min dynamic leg swings & lunges.',
+        'Strength set (4 rounds): 12 lunges each leg, 15 glute bridges, 12 calf raises.',
+        'Balance: 2 rounds single-leg deadlift (10 each side).',
+        'Cool-down: 4 min stretching (quads, glutes, calves).'
+      ]},
+    { day:'Thursday', short:'Upper Body Sculpt', duration:'25 min', calories:'~240 kcal',
+      quote:'Lift with intent.',
+      steps:[
+        'Warm-up: arm circles, shoulder rolls (3 min).',
+        'Superset (4 rounds): 12 push-ups, 15 bent-over rows (or water bottles), 12 tricep dips.',
+        'Isometric hold: 3 × 30s wall-sit–just for extra burn.',
+        'Cool-down: chest & shoulder stretches (3 min).'
+      ]},
+    { day:'Friday', short:'Stretch & Recovery Flow', duration:'20 min', calories:'~120 kcal',
+      quote:'Recovery fuels the next win.',
+      steps:[
+        'Gentle warm-up: 2–3 min breathing & gentle movement.',
+        'Flow: 3 rounds of 60s cat-cow, 60s downward dog to lunge (each side), 60s pigeon pose (each side).',
+        'Mobility: 4 min hip openers and spinal twists.',
+        'Finish: 2 min mindful breathing to reset.'
+      ]}
+  ],
+  si: [
+    { day:'Ponedeljek', short:'Energija za celo telo', duration:'25 min', calories:'~260 kcal',
+      quote:'Premakni meje — potem se nasmehni.',
+      steps:[
+        'Ogrevanje: 5 min hitro hoditi ali jumping jacks.',
+        'Krog (3 ponovitve): 40s počepi, 40s push-up na nagnjeni površini, 40s plank (počitek 40s med vajami).',
+        'Core: 2 kroga 30s bicycle crunches + 30s počitek.',
+        'Ohlajanje: 3–4 min raztezanja (zadnja stegenska mišica, prsi, ramena).'
+      ]},
+    { day:'Torek', short:'Cardio in jedro', duration:'30 min', calories:'~320 kcal',
+      quote:'Vsaka ponovitev je napredek.',
+      steps:[
+        'Ogrevanje: 4 min lahkoten tek na mestu.',
+        'Intervali: 6 serij po 1 min visokih kolen + 40s počitek.',
+        'Core: 45s plank, 30s side-plank vsaka stran, 30s flutter kicks.',
+        'Ohlajanje: 3 min hoja in nežno raztezanje.'
+      ]},
+    { day:'Sreda', short:'Moč spodnjega dela', duration:'30 min', calories:'~280 kcal',
+      quote:'Močne noge, močno življenje.',
+      steps:[
+        'Ogrevanje: 5 min dinamični zamahi nog in izpadni koraki.',
+        'Moč (4 krogi): 12 izpadni koraki na nogo, 15 dvigi bokov, 12 dvigi meč.',
+        'Ravnotežje: 2 kroga enonožni mrtvi dvig (10 vsaka stran).',
+        'Ohlajanje: 4 min raztezanja (kvadricepsi, zadnjica, meča).'
+      ]},
+    { day:'Četrtek', short:'Gornji del telesa', duration:'25 min', calories:'~240 kcal',
+      quote:'Dvigni z namenom.',
+      steps:[
+        'Ogrevanje: kroženje z rokami, rameni (3 min).',
+        'Superset (4 krogi): 12 sklec, 15 veslanje z utežmi ali steklenicami, 12 dips za triceps.',
+        'Izometrično: 3 × 30s wall-sit za dodatni učinek.',
+        'Ohlajanje: raztezanje prsnih mišic in ramen (3 min).'
+      ]},
+    { day:'Petek', short:'Raztezanje in regeneracija', duration:'20 min', calories:'~120 kcal',
+      quote:'Regeneracija hrani naslednjo zmago.',
+      steps:[
+        'Nežno ogrevanje: 2–3 min dihanja in lahkega gibanja.',
+        'Flow: 3 krogi 60s cat-cow, 60s downward dog do izpadnega koraka (vsaka stran), 60s pigeon pose (vsaka stran).',
+        'Mobilnost: 4 min odpiranja bokov in vrtenja hrbtenice.',
+        'Zaključek: 2 min zavestnega dihanja za reset.'
+      ]}
+  ]
+};
+
+/* ------------ Utilities & State ------------ */
+const LANGS = ['en','si'];
+let lang = localStorage.getItem('cz_lang') || 'en';
+let theme = localStorage.getItem('cz_theme') || 'light'; // light/dark
+const PROG_KEY = 'cz_progress_v1';
+const COMMENTS_KEY = 'cz_comments_v1';
+
+/* Progress structure: { 0:{completed:boolean, ts: timestamp}, 1:... } */
+let progress = JSON.parse(localStorage.getItem(PROG_KEY) || '{}');
+if (!progress || typeof progress !== 'object') progress = {};
+
+/* Initialize: ensure Monday (index 0) is available by default even if no progress */
+function isUnlocked(index){
+  if (index===0) return true;
+  const prev = progress[index-1];
+  if (!prev || !prev.completed || !prev.ts) return false;
+  // unlocked if 12 hours passed since prev.ts
+  const elapsed = Date.now() - prev.ts;
+  return elapsed >= 12 * 3600 * 1000;
+}
+function timeUntilUnlock(index){
+  if (index===0) return 0;
+  const prev = progress[index-1];
+  if (!prev || !prev.completed || !prev.ts) return Infinity;
+  const target = prev.ts + 12 * 3600 * 1000;
+  return Math.max(0, target - Date.now());
+}
+function saveProgress(){ localStorage.setItem(PROG_KEY, JSON.stringify(progress)); }
+
+/* Comments data */
+let comments = JSON.parse(localStorage.getItem(COMMENTS_KEY) || 'null');
+if(!comments){
+  comments = [
+    {id:genId(), who:'Maja', text:{en:'Love the quick routines — perfect before work!', si:'Obožujem hitre vaje — idealno pred službo!'}, ts: Date.now()-86400000},
+    {id:genId(), who:'Luka', text:{en:'Clear instructions and great design.', si:'Jasna navodila in super dizajn.'}, ts: Date.now()-3600000}
+  ];
+  localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+}
+function saveComments(){ localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); }
+
+function genId(){ return 'c_'+Math.random().toString(36).slice(2,9); }
+
+/* ------------ DOM Refs ------------ */
+const daysList = document.getElementById('daysList');
+const contentArea = document.getElementById('contentArea');
+const workoutTitle = document.getElementById('workoutTitle');
+const dayBadge = document.getElementById('dayBadge');
+const instructionsEl = document.getElementById('instructions');
+const quoteEl = document.getElementById('quote');
+const durationEl = document.getElementById('duration');
+const calorieEl = document.getElementById('calorie');
+const statusText = document.getElementById('statusText');
+const commentsList = document.getElementById('commentsList');
+const commentInput = document.getElementById('commentInput');
+const addCommentBtn = document.getElementById('addCommentBtn');
+const langBtn = document.getElementById('langBtn');
+const themeToggle = document.getElementById('themeToggle');
+const themeLabel = document.getElementById('themeLabel');
+const installBtn = document.getElementById('installBtn');
+const titleEl = document.getElementById('title');
+const subtitleEl = document.getElementById('subtitle');
+const subtitle2 = document.getElementById('subtitle2');
+const commentsTitle = document.getElementById('commentsTitle');
+const commentsNote = document.getElementById('commentsNote');
+
+/* PWA install prompt */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'inline-flex';
+});
+installBtn.addEventListener('click', async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = 'none';
+});
+
+/* ------------ Rendering ------------ */
+let selectedIndex = 0;
+
+function renderDays(){
+  daysList.innerHTML = '';
+  const arr = WORKOUTS[lang];
+  arr.forEach((w, i) => {
+    const div = document.createElement('div');
+    const unlocked = isUnlocked(i);
+    div.className = 'day' + (i===selectedIndex ? ' active' : '') + (unlocked ? '' : ' locked');
+    div.setAttribute('data-index', i);
+    div.setAttribute('role','button');
+    // index circle
+    const meta = document.createElement('div'); meta.className='meta';
+    const idx = document.createElement('div'); idx.className='index'; idx.textContent = (i+1);
+    const tbox = document.createElement('div');
+    const title = document.createElement('div'); title.className='title'; title.textContent = w.day;
+    const small = document.createElement('div'); small.className='small'; small.textContent = w.short;
+    tbox.appendChild(title); tbox.appendChild(small);
+    meta.appendChild(idx); meta.appendChild(tbox);
+
+    // actions
+    const actions = document.createElement('div'); actions.className='actions';
+    // checkbox
+    const chk = document.createElement('div'); chk.className='chk' + ((progress[i] && progress[i].completed) ? ' checked' : '');
+    chk.title = (progress[i] && progress[i].completed) ? 'Completed' : 'Mark completed';
+    chk.innerHTML = (progress[i] && progress[i].completed) ? '&#10003;' : '';
+    if (!unlocked) chk.classList.add('locked');
+    chk.addEventListener('click', (ev)=>{
+      ev.stopPropagation();
+      if (!unlocked) return;
+      toggleComplete(i);
+    });
+
+    // small status
+    const st = document.createElement('div'); st.className='small'; 
+    if (progress[i] && progress[i].completed) st.textContent = lang==='en' ? 'Done' : 'Opravljeno';
+    else if (!unlocked) {
+      const ms = timeUntilUnlock(i);
+      st.textContent = formatCountdownShort(ms);
+    } else st.textContent = lang==='en' ? 'Ready' : 'Pripravljeno';
+
+    actions.appendChild(chk); actions.appendChild(st);
+
+    div.appendChild(meta); div.appendChild(actions);
+
+    div.addEventListener('click', ()=>{
+      if (!isUnlocked(i)) {
+        // show a quick toast overlay describing remaining time
+        const ms = timeUntilUnlock(i);
+        const readable = formatCountdown(ms);
+        alert((lang==='en' ? 'Locked. Next unlock in: ' : 'Zaklenjeno. Odklene se čez: ') + readable);
+        return;
+      }
+      selectedIndex = i;
+      renderAll();
+    });
+
+    daysList.appendChild(div);
+  });
+}
+
+function renderContent(){
+  const w = WORKOUTS[lang][selectedIndex];
+  dayBadge.textContent = (w.day.length>3) ? w.day.slice(0,3).toUpperCase() : w.day.toUpperCase();
+  workoutTitle.textContent = w.short;
+  durationEl.textContent = w.duration;
+  calorieEl.textContent = w.calories;
+  quoteEl.textContent = '“' + w.quote + '”';
+
+  // instructions list
+  instructionsEl.innerHTML = '';
+  const ol = document.createElement('ol');
+  ol.style.paddingLeft = '18px';
+  w.steps.forEach(s=>{
+    const li = document.createElement('li'); li.textContent = s; li.style.marginBottom='8px';
+    ol.appendChild(li);
+  });
+  instructionsEl.appendChild(ol);
+
+  // status text
+  if(selectedIndex===0){
+    statusText.textContent = lang==='en' ? 'Start with Monday — good luck!' : 'Začni s ponedeljkom — srečno!';
+  } else {
+    const ms = timeUntilUnlock(selectedIndex);
+    if (ms===0) statusText.textContent = (lang==='en' ? 'Unlocked — enjoy!' : 'Odključano — uživaj!');
+    else {
+      statusText.textContent = (lang==='en' ? 'Next workout unlocks in: ' : 'Naslednja vadba se odklene v: ') + formatCountdown(ms);
+    }
+  }
+  // comments
+  renderComments();
+}
+
+function renderComments(){
+  commentsList.innerHTML = '';
+  comments.forEach(c=>{
+    const div = document.createElement('div'); div.className='comment';
+    const left = document.createElement('div');
+    const who = document.createElement('div'); who.className='who'; who.textContent = c.who;
+    const txt = document.createElement('div'); txt.className='text'; txt.textContent = c.text[lang] || c.text['en'] || '';
+    const time = document.createElement('div'); time.className='time'; time.textContent = timeAgo(c.ts);
+    left.appendChild(who); left.appendChild(txt); left.appendChild(time);
+
+    const del = document.createElement('button'); del.className='btn'; del.textContent = (lang==='en'?'Delete':'Izbriši');
+    del.style.background='transparent'; del.style.border='1px solid var(--glass-border)'; del.style.color='var(--blue-deep)';
+    del.addEventListener('click', ()=>{ if(confirm(lang==='en'?'Delete comment?':'Izbriši komentar?')){ comments = comments.filter(x=>x.id!==c.id); saveComments(); renderComments(); } });
+
+    div.appendChild(left); div.appendChild(del);
+    commentsList.appendChild(div);
+  });
+}
+
+/* ------------ Actions ------------ */
+
+function toggleComplete(index){
+  if(!progress[index]) progress[index] = {};
+  const cur = progress[index].completed;
+  if (cur){
+    // un-check: clear this and any later progress
+    if (!confirm(lang==='en'?'Unmark completion? This will lock later days.':'Odstraniti kljukico? To bo zaklenilo kasnejše dni.')) return;
+    for(let i=index;i<5;i++){ if(progress[i]) delete progress[i]; }
+  } else {
+    progress[index] = { completed:true, ts: Date.now() };
+    // note: next day unlocks after 12h; we don't auto-enable it — it's time-based.
+  }
+  saveProgress();
+  renderAll();
+}
+
+addCommentBtn.addEventListener('click', ()=>{
+  const text = commentInput.value.trim();
+  if(!text) return alert(lang==='en'?'Write something first.':'Najprej nekaj napiši.');
+  const who = 'You';
+  const obj = { id:genId(), who, text: { en: text, si: text }, ts: Date.now() };
+  comments.unshift(obj);
+  saveComments();
+  commentInput.value = '';
+  renderComments();
+});
+
+/* language & theme toggles */
+langBtn.addEventListener('click', ()=>{
+  lang = (lang==='en') ? 'si' : 'en';
+  localStorage.setItem('cz_lang', lang);
+  applyLang();
+  renderAll();
+});
+themeToggle.addEventListener('click', ()=>{
+  theme = (theme==='light') ? 'dark' : 'light';
+  localStorage.setItem('cz_theme', theme);
+  applyTheme();
+});
+
+/* apply theme & language on load */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', theme==='dark'?'dark':'light');
+  themeLabel.textContent = (theme==='dark') ? (lang==='en'?'Dark':'Temno') : (lang==='en'?'Light':'Svetlo');
+}
+function applyLang(){
+  // update static labels
+  titleEl.textContent = (lang==='en' ? 'ChillZone — Fitness & Workout' : 'ChillZone — Fitness in Vadba');
+  subtitleEl.textContent = (lang==='en' ? 'Daily 30-min workouts • Monday — Friday' : 'Dnevne vadbe do 30 min • Ponedeljek — Petek');
+  subtitle2.textContent = (lang==='en' ? 'Mode: Mobile friendly' : 'Način: Prijazno za telefon');
+  commentsTitle.textContent = (lang==='en' ? 'Comments' : 'Komentarji');
+  commentsNote.textContent = (lang==='en' ? 'Be polite — everyone starts somewhere.' : 'Bodi vljuden — vsak se kje začne.');
+  addCommentBtn.textContent = (lang==='en' ? 'Add' : 'Dodaj');
+  installBtn.textContent = (lang==='en' ? 'Install' : 'Namesti');
+  // update theme label as well
+  themeLabel.textContent = (theme==='dark' ? (lang==='en'?'Dark':'Temno') : (lang==='en'?'Light':'Svetlo'));
+}
+
+/* ------------ Helpers ------------ */
+
+function formatCountdown(ms){
+  if (!isFinite(ms)) return lang==='en'?'Locked':'Zaklenjeno';
+  if (ms<=0) return (lang==='en'?'Now':'Zdaj');
+  const s = Math.floor(ms/1000);
+  const h = Math.floor(s/3600); const m = Math.floor((s%3600)/60);
+  if (h>0) return `${h}h ${m}m`;
+  return `${m}m ${s%60}s`;
+}
+function formatCountdownShort(ms){
+  if (!isFinite(ms)) return (lang==='en'?'Locked':'Zaklenjeno');
+  if (ms<=0) return (lang==='en'?'Ready':'Pripravljeno');
+  const s = Math.floor(ms/1000);
+  const h = Math.floor(s/3600); const m = Math.floor((s%3600)/60);
+  if (h>0) return `${h}h`;
+  return `${m}m`;
+}
+
+function timeAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000);
+  if (s<60) return (lang==='en'?'just now':'pravkar');
+  if (s<3600) return `${Math.floor(s/60)} ${(lang==='en'?'min':'min')}`;
+  if (s<86400) return `${Math.floor(s/3600)} ${(lang==='en'?'h':'h')}`;
+  return `${Math.floor(s/86400)} ${(lang==='en'?'d':'dni')}`;
+}
+
+/* select first available day on load */
+function pickInitial(){
+  // try to keep previously selected if still unlocked
+  if (!isUnlocked(selectedIndex)) {
+    // pick first unlocked
+    for(let i=0;i<5;i++){ if(isUnlocked(i)){ selectedIndex=i; break; } }
+  }
+}
+
+/* render everything */
+function renderAll(){
+  renderDays();
+  renderContent();
+}
+
+/* periodic timer to update countdowns every second */
+setInterval(()=>{ renderDays(); renderContent(); }, 1000);
+
+/* initial load */
+(function init(){
+  // ensure progress keys exist for indices 0..4 for stable rendering
+  for(let i=0;i<5;i++) if(!progress[i]) progress[i] = progress[i] || {};
+  // language & theme
+  applyLang();
+  applyTheme();
+  pickInitial();
+  renderAll();
+})();
+
+/* Accessibility: keyboard navigation for days */
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='ArrowDown'){ selectedIndex = Math.min(4, selectedIndex+1); if(!isUnlocked(selectedIndex)) selectedIndex = Math.max(0, selectedIndex-1); renderAll(); }
+  if(e.key==='ArrowUp'){ selectedIndex = Math.max(0, selectedIndex-1); if(!isUnlocked(selectedIndex)) { selectedIndex = Math.min(4, selectedIndex+1); } renderAll(); }
+});
+
+/* Make links / copy safe on mobile: simple hint for adding to home */
+(function mobileHint(){
+  if (/iphone|ipad|android/i.test(navigator.userAgent)) {
+    subtitle2.textContent = (lang==='en'?'Tip: add to Home Screen for quick access' : 'Namig: dodaj na domači zaslon za hiter dostop');
+  }
+})();
+
+</script>
+</body>
+</html>
